@@ -8,11 +8,25 @@ ENTRY = (
 )
 
 
+MAX_ENTRY_LENGTH = 200
+
+
+def validate(entry: str) -> None:
+    # Length first, then character set, then content rules.
+    assert 1 <= len(entry) <= MAX_ENTRY_LENGTH, (
+        f"entry must be 1-{MAX_ENTRY_LENGTH} characters"
+    )
+    assert entry.isascii(), "entry must be plain ASCII"
+    # Printable ASCII only: reject tabs and other control characters
+    # (including newlines), which would break the one-line format.
+    assert all(0x20 <= ord(ch) <= 0x7E for ch in entry), (
+        "entry must be printable ASCII with no tabs or control characters"
+    )
+    assert "http" not in entry and "www." not in entry, "no links allowed"
+
+
 def main() -> None:
-    assert ENTRY.isascii(), "entry must be plain ASCII"
-    assert "\n" not in ENTRY and "\r" not in ENTRY, "entry must be one line"
-    assert 1 <= len(ENTRY) <= 200, "entry must be 1-200 characters"
-    assert "http" not in ENTRY and "www." not in ENTRY, "no links allowed"
+    validate(ENTRY)
 
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "wb") as fh:
